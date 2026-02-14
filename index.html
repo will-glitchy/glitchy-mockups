@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glitchy — Notification Mockup Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-deep:#07070d;--bg-primary:#0c0c14;--bg-panel:#111119;--bg-card:#16161f;--bg-hover:#1e1e2a;
+  --border:#252535;--border-light:#303045;
+  --text:#ededf2;--text-dim:#9999b0;--text-muted:#666680;
+  --accent:#a855f7;--accent-dim:#7c3aed;--accent-glow:rgba(168,85,247,.25);--accent-glow-strong:rgba(168,85,247,.45);
+  --green:#22c55e;--blue:#3b82f6;--red:#ef4444;--orange:#f59e0b;
+  --radius:12px;--radius-sm:8px;--radius-xs:6px;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --transition:all .2s cubic-bezier(.4,0,.2,1);
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg-deep);color:var(--text);font-size:13px;line-height:1.5}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:var(--border-light)}
+input,select,textarea,button{font-family:inherit;font-size:inherit;color:inherit;outline:none}
+button{cursor:pointer;border:none;background:none}
+
+/* ================ HEADER ================ */
+.header{height:52px;background:var(--bg-panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:relative;z-index:100}
+.header::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-glow),transparent)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:-.02em}
+.logo-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),#6d28d9);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 20px var(--accent-glow)}
+.logo span{background:linear-gradient(135deg,#c084fc,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-actions{display:flex;gap:8px}
+.btn{padding:8px 16px;border-radius:var(--radius-sm);font-weight:600;font-size:12px;transition:var(--transition);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-ghost{background:var(--bg-card);border:1px solid var(--border);color:var(--text-dim)}
+.btn-ghost:hover{background:var(--bg-hover);color:var(--text);border-color:var(--border-light)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-dim));color:#fff;border:1px solid rgba(168,85,247,.3)}
+.btn-primary:hover{box-shadow:0 0 20px var(--accent-glow);transform:translateY(-1px)}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:var(--radius-xs)}
+.btn-danger{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(--red)}
+.btn-danger:hover{background:rgba(239,68,68,.2)}
+
+/* ================ LAYOUT ================ */
+.app{display:flex;height:calc(100vh - 52px)}
+.panel{background:var(--bg-panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:16px}
+.panel-left{width:280px;flex-shrink:0}
+.panel-center{flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg-deep);position:relative;overflow:hidden}
+.panel-center::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,var(--accent-glow) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);opacity:.15;pointer-events:none}
+.panel-right{width:340px;flex-shrink:0;border-right:none;border-left:1px solid var(--border)}
+
+.section{margin-bottom:20px}
+.section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.section-title svg{width:12px;height:12px;opacity:.6}
+
+/* ================ CONTROLS ================ */
+.toggle-group{display:flex;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.toggle-group .tg-btn{flex:1;padding:7px 12px;text-align:center;font-size:11px;font-weight:600;color:var(--text-muted);transition:var(--transition);border-right:1px solid var(--border)}
+.toggle-group .tg-btn:last-child{border-right:none}
+.toggle-group .tg-btn.active{background:var(--accent);color:#fff;box-shadow:0 0 15px var(--accent-glow)}
+.toggle-group .tg-btn:not(.active):hover{background:var(--bg-hover);color:var(--text-dim)}
+
+.select-wrap{position:relative}
+.select-wrap select{width:100%;padding:8px 30px 8px 10px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-xs);color:var(--text);font-size:12px;appearance:none;cursor:pointer;transition:var(--transition)}
+.select-wrap select:hover{border-color:var(--border-light)}
+.select-wrap select:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow)}
+.select-wrap::after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;font-size:11px}
+
+.input{width:100%;padding:8px 10px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-xs);color:var(--text);font-size:12px;transition:var(--transition)}
+.input:hover{border-color:var(--border-light)}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow)}
+.input-row{display:flex;gap:8px;margin-bottom:8px}
+.input-row .input{flex:1}
+
+.switch-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.switch-label{font-size:12px;font-weight:500;color:var(--text-dim)}
+.switch{width:38px;height:22px;background:var(--bg-card);border:1px solid var(--border);border-radius:11px;position:relative;cursor:pointer;transition:var(--transition)}
+.switch.on{background:var(--accent);border-color:var(--accent)}
+.switch::after{content:'';width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:var(--transition);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch.on::after{left:18px}
+
+.slider-row{margin-bottom:8px}
+.slider-row label{font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px}
+.slider-row input[type=range]{width:100%;height:4px;appearance:none;background:var(--border);border-radius:2px;outline:none}
+.slider-row input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:var(--accent);border-radius:50%;cursor:pointer;box-shadow:0 0 8px var(--accent-glow)}
+
+/* ================ WALLPAPER GRID ================ */
+.wallpaper-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wp-thumb{width:100%;aspect-ratio:9/16;border-radius:var(--radius-xs);cursor:pointer;border:2px solid transparent;transition:var(--transition);position:relative;overflow:hidden}
+.wp-thumb:hover{border-color:var(--border-light);transform:scale(1.05)}
+.wp-thumb.active{border-color:var(--accent);box-shadow:0 0 10px var(--accent-glow)}
+.wp-upload{display:flex;align-items:center;justify-content:center;background:var(--bg-card);border:2px dashed var(--border);color:var(--text-muted);font-size:16px}
+.wp-upload:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ================ MODE TABS ================ */
+.mode-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.mode-tab{padding:6px 10px;border-radius:var(--radius-xs);font-size:10px;font-weight:600;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);transition:var(--transition);text-transform:uppercase;letter-spacing:.04em}
+.mode-tab:hover{color:var(--text-dim);border-color:var(--border-light)}
+.mode-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
+
+/* ================ PHONE FRAME ================ */
+.phone-container{position:relative}
+.phone-frame{width:390px;height:844px;border-radius:52px;background:#000;border:3px solid #2a2a2a;box-shadow:0 0 0 1px #1a1a1a,0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(0,0,0,.3);position:relative;overflow:hidden;transform-origin:center center}
+.phone-frame.android{border-radius:36px}
+.phone-frame.classic-ios{border-radius:40px;height:750px}
+.phone-frame.classic-android{border-radius:28px;height:750px}
+.phone-screen{width:100%;height:100%;border-radius:49px;overflow:hidden;position:relative}
+.phone-frame.android .phone-screen{border-radius:33px}
+.phone-frame.classic-ios .phone-screen{border-radius:37px}
+.phone-frame.classic-android .phone-screen{border-radius:25px}
+
+/* Wallpapers */
+.screen-bg{position:absolute;inset:0;z-index:0}
+.wp-purple{background:linear-gradient(145deg,#1a0533 0%,#3b0764 30%,#6d28d9 60%,#2e1065 100%)}
+.wp-ocean{background:linear-gradient(145deg,#0c1445 0%,#1e3a8a 40%,#0ea5e9 80%,#0c4a6e 100%)}
+.wp-sunset{background:linear-gradient(145deg,#7c2d12 0%,#dc2626 30%,#f97316 55%,#db2777 100%)}
+.wp-mesh{background:linear-gradient(145deg,#0f0f1a 0%,#1a1a3e 30%,#0f172a 60%,#1e1b4b 100%)}
+.wp-dark{background:linear-gradient(145deg,#0a0a0e 0%,#111118 50%,#0a0a0e 100%)}
+.wp-nature{background:linear-gradient(145deg,#052e16 0%,#14532d 30%,#166534 60%,#0d3320 100%)}
+.wp-neon{background:linear-gradient(145deg,#0c0a1a 0%,#1e1b4b 25%,#4338ca 50%,#7e22ce 75%,#0c0a1a 100%)}
+.wp-pastel{background:linear-gradient(145deg,#2e1065 0%,#4c1d95 30%,#6d28d9 50%,#7c3aed 80%,#4c1d95 100%)}
+
+/* Dynamic Island */
+.dynamic-island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:126px;height:36px;background:#000;border-radius:20px;z-index:50}
+/* Notch */
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:200px;height:30px;background:#000;border-radius:0 0 20px 20px;z-index:50}
+/* Punch hole */
+.punch-hole{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:14px;height:14px;background:#000;border-radius:50%;z-index:50}
+/* Teardrop */
+.teardrop{position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:24px;background:#000;border-radius:0 0 50% 50%;z-index:50}
+
+/* ================ STATUS BAR ================ */
+.status-bar{position:absolute;top:0;left:0;right:0;height:54px;z-index:40;display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 6px;font-size:13px;font-weight:600;color:#fff}
+.phone-frame.classic-ios .status-bar,.phone-frame.classic-android .status-bar{height:36px;padding:0 20px 6px;font-size:12px}
+.sb-left{display:flex;align-items:center;gap:4px}
+.sb-center{font-size:15px;font-weight:700}
+.sb-right{display:flex;align-items:center;gap:5px;font-size:12px}
+.sb-signal{display:flex;gap:1.5px;align-items:flex-end;height:11px}
+.sb-signal i{width:3px;background:#fff;border-radius:1px;display:block}
+.sb-wifi{font-size:13px}
+.sb-battery{display:flex;align-items:center;gap:2px;font-size:11px}
+.sb-battery-icon{width:22px;height:11px;border:1.5px solid #fff;border-radius:2.5px;position:relative;display:flex;align-items:center;padding:1.5px}
+.sb-battery-icon::after{content:'';width:2px;height:5px;background:#fff;border-radius:0 1px 1px 0;position:absolute;right:-3.5px}
+.sb-battery-fill{height:100%;background:#fff;border-radius:1px;transition:width .3s}
+
+/* ================ LOCK SCREEN ================ */
+.lockscreen-content{position:relative;z-index:10;height:100%;display:flex;flex-direction:column;padding-top:70px}
+.ls-time{text-align:center;font-size:82px;font-weight:300;color:#fff;line-height:1;letter-spacing:-2px;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.ls-date{text-align:center;font-size:17px;font-weight:500;color:rgba(255,255,255,.85);margin-top:4px;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.ls-notifications{margin-top:24px;padding:0 14px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;padding-bottom:80px}
+
+/* iOS Notification Card */
+.notif-card{border-radius:14px;padding:12px;display:flex;gap:10px;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);transition:all .3s cubic-bezier(.4,0,.2,1);animation:notifSlideIn .4s cubic-bezier(.4,0,.2,1)}
+.notif-card.ios-dark{background:rgba(30,30,40,.65);border:1px solid rgba(255,255,255,.08)}
+.notif-card.ios-light{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.3);color:#000}
+.notif-card.ios-light .notif-app{color:rgba(0,0,0,.5)}
+.notif-card.ios-light .notif-body{color:rgba(0,0,0,.7)}
+.notif-card.ios-light .notif-time{color:rgba(0,0,0,.4)}
+.notif-card.ios-glass{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 32px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05),0 0 0 .5px rgba(255,255,255,.1);backdrop-filter:blur(40px) saturate(1.8) brightness(1.05);-webkit-backdrop-filter:blur(40px) saturate(1.8) brightness(1.05);position:relative;overflow:hidden}
+.notif-card.ios-glass::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 180deg,transparent 0%,rgba(255,255,255,.04) 10%,transparent 20%,rgba(255,255,255,.03) 30%,transparent 40%);animation:glassShimmer 8s linear infinite;pointer-events:none}
+@keyframes glassShimmer{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.notif-card.android-dark{background:rgba(30,30,40,.85);border-radius:20px;border:1px solid rgba(255,255,255,.06)}
+.notif-card.android-light{background:rgba(255,255,255,.88);border-radius:20px;border:1px solid rgba(0,0,0,.06);color:#000}
+.notif-card.android-light .notif-app{color:rgba(0,0,0,.5)}
+.notif-card.android-light .notif-body{color:rgba(0,0,0,.6)}
+.notif-card.android-light .notif-time{color:rgba(0,0,0,.4)}
+.notif-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.notif-card.android-dark .notif-icon,.notif-card.android-light .notif-icon{border-radius:50%}
+.notif-content{flex:1;min-width:0}
+.notif-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.notif-app{font-size:11px;font-weight:600;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.02em}
+.notif-time{font-size:10px;color:rgba(255,255,255,.35)}
+.notif-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notif-body{font-size:12px;color:rgba(255,255,255,.65);margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ================ iMESSAGE MODE ================ */
+.imessage-content{position:relative;z-index:10;height:100%;display:flex;flex-direction:column}
+.im-header{padding:54px 16px 10px;display:flex;align-items:center;gap:8px}
+.im-header.ios-dark{background:rgba(20,20,28,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.08)}
+.im-header.ios-light{background:rgba(245,245,245,.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.08);color:#000}
+.im-back{font-size:18px;color:var(--blue)}
+.im-avatar{width:32px;height:32px;border-radius:50%;background:var(--border-light);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;overflow:hidden}
+.im-avatar img{width:100%;height:100%;object-fit:cover}
+.im-contact-name{font-size:14px;font-weight:600;flex:1}
+.im-messages{flex:1;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;justify-content:flex-end}
+.im-bubble{max-width:72%;padding:8px 12px;font-size:14px;line-height:1.35;word-wrap:break-word;position:relative;animation:msgFadeIn .3s ease}
+.im-bubble.me{align-self:flex-end;border-radius:18px 18px 4px 18px}
+.im-bubble.them{align-self:flex-start;border-radius:18px 18px 18px 4px}
+.im-bubble.me.ios{background:var(--blue);color:#fff}
+.im-bubble.me.ios.green-bubble{background:var(--green)}
+.im-bubble.them.ios-dark{background:rgba(60,60,70,.8);color:#fff}
+.im-bubble.them.ios-light{background:rgba(220,220,225,.9);color:#000}
+.im-bubble.me.android{background:#00695c;color:#fff;border-radius:20px 20px 4px 20px}
+.im-bubble.them.android-dark{background:rgba(50,50,60,.8);color:#fff;border-radius:20px 20px 20px 4px}
+.im-bubble.them.android-light{background:rgba(220,222,225,.9);color:#000;border-radius:20px 20px 20px 4px}
+.im-timestamp{text-align:center;font-size:10px;color:rgba(255,255,255,.35);padding:4px 0}
+.im-timestamp.light{color:rgba(0,0,0,.35)}
+.im-typing{align-self:flex-start;padding:10px 14px;border-radius:18px;background:rgba(60,60,70,.8);display:flex;gap:4px;animation:msgFadeIn .3s ease}
+.im-typing i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);animation:typingDot 1.4s infinite}
+.im-typing i:nth-child(2){animation-delay:.2s}
+.im-typing i:nth-child(3){animation-delay:.4s}
+.im-inputbar{padding:8px 12px;display:flex;align-items:center;gap:8px}
+.im-inputbar.ios-dark{background:rgba(20,20,28,.85);border-top:1px solid rgba(255,255,255,.08)}
+.im-inputbar.ios-light{background:rgba(245,245,245,.9);border-top:1px solid rgba(0,0,0,.08)}
+.im-inputbar-field{flex:1;height:34px;border-radius:17px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);padding:0 12px;font-size:13px;color:rgba(255,255,255,.3)}
+.im-inputbar.ios-light .im-inputbar-field{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.1);color:rgba(0,0,0,.3)}
+
+/* ================ WHATSAPP MODE ================ */
+.wa-content{position:relative;z-index:10;height:100%;display:flex;flex-direction:column}
+.wa-header{padding:54px 16px 10px;display:flex;align-items:center;gap:10px;background:#1f2c34}
+.wa-header-dark{background:#1f2c34;border-bottom:1px solid rgba(255,255,255,.06)}
+.wa-avatar{width:36px;height:36px;border-radius:50%;background:#2a3942;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#8696a0;overflow:hidden}
+.wa-avatar img{width:100%;height:100%;object-fit:cover}
+.wa-contact-info{flex:1}
+.wa-contact-name{font-size:15px;font-weight:500;color:#e9edef}
+.wa-contact-status{font-size:11px;color:#8696a0}
+.wa-icons{display:flex;gap:16px;color:#8696a0;font-size:16px}
+.wa-bg{flex:1;background:#0b141a url("data:image/svg+xml,%3Csvg width='400' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='p' width='40' height='40' patternUnits='userSpaceOnUse'%3E%3Cpath d='M20 5 L25 10 L20 15 L15 10Z' fill='%23ffffff' opacity='0.02'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23p)'/%3E%3C/svg%3E");padding:8px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;justify-content:flex-end}
+.wa-bubble{max-width:75%;padding:6px 8px;font-size:13.5px;line-height:1.35;position:relative;animation:msgFadeIn .3s ease}
+.wa-bubble.me{align-self:flex-end;background:#005c4b;color:#e9edef;border-radius:10px 10px 2px 10px}
+.wa-bubble.them{align-self:flex-start;background:#202c33;color:#e9edef;border-radius:10px 10px 10px 2px}
+.wa-bubble-footer{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:2px}
+.wa-bubble-time{font-size:10px;color:rgba(233,237,239,.5)}
+.wa-ticks{font-size:12px;color:#53bdeb;letter-spacing:-2px}
+.wa-ticks.unread{color:rgba(233,237,239,.4)}
+.wa-date-divider{text-align:center;padding:4px 0}
+.wa-date-divider span{background:#182229;color:#8696a0;font-size:11px;padding:4px 10px;border-radius:6px}
+.wa-inputbar{padding:6px 8px;display:flex;align-items:center;gap:8px;background:#1f2c34}
+.wa-inputbar-field{flex:1;height:36px;border-radius:20px;background:#2a3942;border:none;padding:0 14px;font-size:13px;color:#8696a0}
+
+/* ================ INSTAGRAM DM MODE ================ */
+.ig-content{position:relative;z-index:10;height:100%;display:flex;flex-direction:column;background:#000}
+.ig-header{padding:54px 16px 10px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.9);border-bottom:1px solid rgba(255,255,255,.08)}
+.ig-avatar{width:28px;height:28px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#aaa;overflow:hidden}
+.ig-avatar img{width:100%;height:100%;object-fit:cover}
+.ig-contact-info{flex:1}
+.ig-contact-name{font-size:14px;font-weight:600;color:#f5f5f5}
+.ig-contact-active{font-size:11px;color:#8e8e8e}
+.ig-messages{flex:1;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;justify-content:flex-end;background:#000}
+.ig-bubble{max-width:70%;padding:10px 14px;font-size:14px;line-height:1.35;animation:msgFadeIn .3s ease}
+.ig-bubble.me{align-self:flex-end;background:linear-gradient(135deg,#5b51d8,#833ab4);color:#fff;border-radius:22px 22px 4px 22px}
+.ig-bubble.them{align-self:flex-start;background:#262626;color:#f5f5f5;border-radius:22px 22px 22px 4px}
+.ig-seen{text-align:right;font-size:10px;color:#8e8e8e;padding-right:4px}
+
+/* ================ BANNER MODE ================ */
+.banner-container{display:flex;align-items:center;justify-content:center;height:100%}
+.banner-card{width:350px;animation:bannerSlide .5s cubic-bezier(.4,0,.2,1)}
+.banner-card .notif-card{box-shadow:0 10px 40px rgba(0,0,0,.3),0 0 20px rgba(0,0,0,.15)}
+
+/* ================ EDITOR PANEL (RIGHT) ================ */
+.editor-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.editor-header h3{font-size:14px;font-weight:700}
+.notif-editor-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:8px;transition:var(--transition)}
+.notif-editor-card:hover{border-color:var(--border-light)}
+.notif-editor-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;cursor:pointer}
+.notif-editor-preview{display:flex;align-items:center;gap:8px}
+.notif-editor-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.notif-editor-name{font-size:12px;font-weight:600}
+.notif-editor-actions{display:flex;gap:4px}
+.notif-editor-body{overflow:hidden;transition:max-height .3s ease,opacity .3s ease;max-height:0;opacity:0}
+.notif-editor-body.open{max-height:500px;opacity:1}
+.notif-editor-body .field{margin-top:8px}
+.notif-editor-body .field label{display:block;font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.icon-picker-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-height:200px;overflow-y:auto;padding:4px;background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-sm);margin-top:4px}
+.icon-pick{width:100%;aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;cursor:pointer;border:2px solid transparent;transition:var(--transition)}
+.icon-pick:hover{transform:scale(1.1);border-color:var(--border-light)}
+.icon-pick.active{border-color:var(--accent);box-shadow:0 0 8px var(--accent-glow)}
+
+/* Message editor */
+.msg-editor-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:6px;display:flex;gap:8px;align-items:flex-start;transition:var(--transition)}
+.msg-editor-card:hover{border-color:var(--border-light)}
+.msg-sender-toggle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;transition:var(--transition);flex-shrink:0;margin-top:2px}
+.msg-sender-toggle.me{background:var(--blue);color:#fff}
+.msg-sender-toggle.them{background:var(--border-light);color:var(--text-dim)}
+.msg-editor-fields{flex:1;min-width:0}
+.msg-editor-fields textarea{width:100%;min-height:40px;resize:vertical;padding:6px 8px;background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-xs);color:var(--text);font-size:12px;font-family:var(--font);line-height:1.4}
+.msg-editor-fields textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow)}
+.msg-time-row{display:flex;align-items:center;gap:6px;margin-top:4px}
+.msg-time-row input{flex:1}
+
+/* ================ TEMPLATES MODAL ================ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg-panel);border:1px solid var(--border);border-radius:16px;width:90%;max-width:680px;max-height:80vh;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:modalIn .3s cubic-bezier(.4,0,.2,1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.modal-header h2{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.modal-close{width:32px;height:32px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text-dim);transition:var(--transition)}
+.modal-close:hover{background:var(--bg-hover);color:var(--text)}
+.modal-body{padding:16px 20px;overflow-y:auto;max-height:calc(80vh - 60px)}
+.template-category{margin-bottom:20px}
+.template-category h3{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.template-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.template-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer;transition:var(--transition)}
+.template-card:hover{border-color:var(--accent);background:var(--bg-hover);transform:translateY(-1px);box-shadow:0 4px 15px rgba(0,0,0,.2)}
+.template-card h4{font-size:12px;font-weight:600;margin-bottom:4px}
+.template-card p{font-size:11px;color:var(--text-muted);line-height:1.4}
+.template-card .template-tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--accent-glow);color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+
+/* ================ ANIMATIONS ================ */
+@keyframes notifSlideIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes msgFadeIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+@keyframes bannerSlide{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes typingDot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 20px var(--accent-glow)}50%{box-shadow:0 0 30px var(--accent-glow-strong)}}
+@keyframes glitchLoad{0%{opacity:0;transform:scale(.8) rotate(-2deg)}50%{opacity:1;transform:scale(1.02) rotate(.5deg)}100%{transform:scale(1) rotate(0)}}
+.phone-frame{animation:glitchLoad .5s cubic-bezier(.4,0,.2,1)}
+
+/* Phone side buttons */
+.phone-frame::before{content:'';position:absolute;right:-3px;top:160px;width:3px;height:56px;background:#2a2a2a;border-radius:0 2px 2px 0;z-index:60}
+.phone-frame::after{content:'';position:absolute;left:-3px;top:130px;width:3px;height:32px;background:#2a2a2a;border-radius:2px 0 0 2px;z-index:60;box-shadow:0 40px 0 #2a2a2a,0 72px 0 #2a2a2a}
+
+/* Mode transition overlay */
+.mode-loading{position:absolute;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .15s ease}
+.mode-loading.show{opacity:1}
+.mode-loading .glitch-icon{font-size:32px;animation:glitchLoad .4s cubic-bezier(.4,0,.2,1)}
+
+/* Notification count badge */
+.notif-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:0 5px}
+
+/* Better focus rings */
+.input:focus,.select-wrap select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+
+/* Tooltip style for icons */
+.icon-pick{position:relative}
+.icon-pick:hover::after{content:attr(title);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--bg-deep);color:var(--text);font-size:9px;padding:2px 6px;border-radius:4px;white-space:nowrap;pointer-events:none;z-index:10;border:1px solid var(--border)}
+
+/* ================ BATCH MODAL ================ */
+.batch-var-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.batch-var-row .input{flex:1}
+.batch-values-area{width:100%;min-height:60px;padding:8px 10px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-xs);color:var(--text);font-size:12px;font-family:var(--font);line-height:1.6;resize:vertical}
+.batch-values-area:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.batch-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.batch-preview-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center;position:relative;transition:var(--transition)}
+.batch-preview-item:hover{border-color:var(--border-light)}
+.batch-preview-item .bp-label{font-size:11px;font-weight:600;color:var(--accent);margin-bottom:6px}
+.batch-preview-item .bp-text{font-size:10px;color:var(--text-muted);line-height:1.3}
+.batch-progress{margin-top:16px;display:none}
+.batch-progress.show{display:block}
+.batch-progress-bar{height:6px;background:var(--bg-card);border-radius:3px;overflow:hidden;margin-top:6px}
+.batch-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-dim));border-radius:3px;transition:width .3s ease;width:0}
+.batch-progress-text{font-size:11px;color:var(--text-dim);margin-top:4px;text-align:center}
+
+/* ================ GIF RECORDING ================ */
+.gif-controls{display:flex;align-items:center;gap:8px}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:recPulse 1s infinite}
+@keyframes recPulse{0%,100%{opacity:1}50%{opacity:.3}}
+.gif-progress-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);z-index:600;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.gif-progress-overlay.show{display:flex}
+.gif-spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gif-progress-label{font-size:14px;font-weight:600;color:var(--text)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <span>Glitchy</span>
+    <span style="color:var(--text-muted);font-weight:400;font-size:12px;margin-left:4px">Mockup Generator</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="openTemplates()">⚡ Templates</button>
+    <button class="btn btn-ghost" onclick="openBatchModal()">📦 Batch</button>
+    <button class="btn btn-ghost" onclick="recordGIF()" id="gifBtn">🎬 Record GIF</button>
+    <button class="btn btn-ghost" onclick="copyToClipboard()">📋 Copy</button>
+    <button class="btn btn-primary" onclick="downloadPNG()">⬇ Download PNG</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ====== LEFT PANEL ====== -->
+  <div class="panel panel-left" id="leftPanel"></div>
+
+  <!-- ====== CENTER: PHONE PREVIEW ====== -->
+  <div class="panel-center">
+    <div class="phone-container" id="phoneContainer"></div>
+  </div>
+
+  <!-- ====== RIGHT PANEL ====== -->
+  <div class="panel panel-right" id="rightPanel"></div>
+</div>
+
+<!-- Templates Modal -->
+<div class="modal-overlay" id="templateModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>⚡ Quick Templates</h2>
+      <button class="modal-close" onclick="closeTemplates()">✕</button>
+    </div>
+    <div class="modal-body" id="templateBody"></div>
+  </div>
+</div>
+
+<!-- Batch Modal -->
+<div class="modal-overlay" id="batchModal">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-header">
+      <h2>📦 Batch Generation</h2>
+      <button class="modal-close" onclick="closeBatch()">✕</button>
+    </div>
+    <div class="modal-body" id="batchBody"></div>
+  </div>
+</div>
+
+<!-- GIF Progress Overlay -->
+<div class="gif-progress-overlay" id="gifOverlay">
+  <div class="gif-spinner"></div>
+  <div class="gif-progress-label" id="gifLabel">Recording animation...</div>
+</div>
+
+<script>
+// ==================== APP ICONS ====================
+const ICONS = {
+  stripe:{name:'Stripe',bg:'#635BFF',sym:'S'},
+  paypal:{name:'PayPal',bg:'#003087',sym:'P'},
+  cashapp:{name:'Cash App',bg:'#00D632',sym:'$'},
+  venmo:{name:'Venmo',bg:'#3D95CE',sym:'V'},
+  zelle:{name:'Zelle',bg:'#6D1ED4',sym:'Z'},
+  wise:{name:'Wise',bg:'#37D39B',sym:'W'},
+  glitchy:{name:'Glitchy',bg:'#A855F7',sym:'⚡'},
+  shopify:{name:'Shopify',bg:'#96BF48',sym:'S'},
+  amazon:{name:'Amazon',bg:'#FF9900',sym:'a'},
+  clickbank:{name:'ClickBank',bg:'#2DB82D',sym:'C'},
+  maxbounty:{name:'MaxBounty',bg:'#E74C3C',sym:'M'},
+  offervault:{name:'OfferVault',bg:'#1A73E8',sym:'O'},
+  boa:{name:'Bank of America',bg:'#E31837',sym:'B'},
+  chase:{name:'Chase',bg:'#117ACA',sym:'C'},
+  wells:{name:'Wells Fargo',bg:'#D71E28',sym:'W'},
+  capitalone:{name:'Capital One',bg:'#004879',sym:'C'},
+  applepay:{name:'Apple Pay',bg:'#000000',sym:'⌘'},
+  googlepay:{name:'Google Pay',bg:'#4285F4',sym:'G'},
+  instagram:{name:'Instagram',bg:'linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)',sym:'📷'},
+  tiktok:{name:'TikTok',bg:'#010101',sym:'♪'},
+  youtube:{name:'YouTube',bg:'#FF0000',sym:'▶'},
+  twitter:{name:'Twitter / X',bg:'#000000',sym:'𝕏'},
+  facebook:{name:'Facebook',bg:'#1877F2',sym:'f'},
+  snapchat:{name:'Snapchat',bg:'#FFFC00',sym:'👻',dark:true},
+  whatsapp:{name:'WhatsApp',bg:'#25D366',sym:'W'},
+  telegram:{name:'Telegram',bg:'#0088CC',sym:'T'},
+  imessage:{name:'iMessage',bg:'#34C759',sym:'💬'},
+  gmail:{name:'Gmail',bg:'#EA4335',sym:'M'},
+  outlook:{name:'Outlook',bg:'#0078D4',sym:'O'},
+  slack:{name:'Slack',bg:'#4A154B',sym:'#'},
+  discord:{name:'Discord',bg:'#5865F2',sym:'D'},
+  uber:{name:'Uber',bg:'#000000',sym:'U'},
+  doordash:{name:'DoorDash',bg:'#FF3008',sym:'D'},
+  robinhood:{name:'Robinhood',bg:'#00C805',sym:'🪶'},
+  coinbase:{name:'Coinbase',bg:'#0052FF',sym:'C'},
+};
+
+// ==================== WALLPAPERS ====================
+const WALLPAPERS = [
+  {id:'purple',name:'Deep Purple',cls:'wp-purple'},
+  {id:'ocean',name:'Ocean Blue',cls:'wp-ocean'},
+  {id:'sunset',name:'Sunset',cls:'wp-sunset'},
+  {id:'mesh',name:'Dark Mesh',cls:'wp-mesh'},
+  {id:'dark',name:'Minimal Dark',cls:'wp-dark'},
+  {id:'nature',name:'Nature',cls:'wp-nature'},
+  {id:'neon',name:'Neon City',cls:'wp-neon'},
+  {id:'pastel',name:'Soft Pastel',cls:'wp-pastel'},
+];
+
+// ==================== TEMPLATES ====================
+const TEMPLATES = {
+  payments:[
+    {name:'Stripe Payment',desc:'Large payment notification',mode:'lockscreen',data:{notifications:[{icon:'stripe',app:'Stripe',title:'Payment received',body:'You received a payment of $2,847.00 from John D.',time:'now'}]}},
+    {name:'PayPal Received',desc:'PayPal money received',mode:'lockscreen',data:{notifications:[{icon:'paypal',app:'PayPal',title:"You've received money",body:"You've received $1,200.00 USD from a buyer",time:'2m ago'}]}},
+    {name:'Cash App',desc:'Cash App payment',mode:'lockscreen',data:{notifications:[{icon:'cashapp',app:'Cash App',title:'Alex sent you $500',body:'Accept this payment to add it to your balance',time:'now'}]}},
+    {name:'Glitchy Payout',desc:'Commission payout',mode:'lockscreen',data:{notifications:[{icon:'glitchy',app:'Glitchy',title:'Commission Payout',body:'$4,200.00 has been deposited to your account',time:'just now'}]}},
+    {name:'Money Stack',desc:'Multiple payment notifications',mode:'lockscreen',data:{notifications:[
+      {icon:'stripe',app:'Stripe',title:'Payment received',body:'You received a payment of $2,847.00',time:'now'},
+      {icon:'cashapp',app:'Cash App',title:'Jordan sent you $1,500',body:'Tap to accept payment',time:'2m ago'},
+      {icon:'glitchy',app:'Glitchy',title:'Commission Payout',body:'$3,100.00 deposited to your account',time:'5m ago'}
+    ]}},
+  ],
+  social:[
+    {name:'IG Viral Reel',desc:'Instagram engagement burst',mode:'lockscreen',data:{notifications:[
+      {icon:'instagram',app:'Instagram',title:'@hustlequeen liked your Reel',body:'',time:'now'},
+      {icon:'instagram',app:'Instagram',title:'@moneymoves liked your Reel',body:'',time:'1m ago'},
+      {icon:'instagram',app:'Instagram',title:'@digitalnomad liked your Reel',body:'',time:'2m ago'},
+    ]}},
+    {name:'TikTok Viral',desc:'Viral TikTok video',mode:'lockscreen',data:{notifications:[{icon:'tiktok',app:'TikTok',title:'Your video is going viral! 🔥',body:'250K views in the last hour',time:'now'}]}},
+    {name:'YouTube 100K',desc:'YouTube milestone',mode:'lockscreen',data:{notifications:[{icon:'youtube',app:'YouTube',title:'Congratulations! 🎉',body:'Your channel just hit 100,000 subscribers',time:'now'}]}},
+  ],
+  ecommerce:[
+    {name:'Shopify Order',desc:'New Shopify order',mode:'lockscreen',data:{notifications:[{icon:'shopify',app:'Shopify',title:'New order #4821',body:'You have a new order for $189.99',time:'now'}]}},
+    {name:'Amazon Best Seller',desc:'Amazon ranking',mode:'lockscreen',data:{notifications:[{icon:'amazon',app:'Amazon Seller',title:'#1 Best Seller! 🏆',body:'Your product is now #1 Best Seller in its category',time:'now'}]}},
+  ],
+  conversations:[
+    {name:'iMessage — "How?"',desc:'Someone asking about your income',mode:'imessage',data:{contact:{name:'Alex'},messages:[
+      {sender:'them',text:'Yo I saw your story... you really made $4K this week?? 😳',time:'9:35 AM'},
+      {sender:'me',text:'Yeah bro not even kidding',time:'9:36 AM'},
+      {sender:'them',text:'HOW. Tell me everything',time:'9:37 AM'},
+      {sender:'me',text:'It\'s this platform called Glitchy. They do affiliate payouts daily. I can send you the link if you want',time:'9:38 AM'},
+      {sender:'them',text:'YES please send it 🙏',time:'9:38 AM'},
+    ]}},
+    {name:'WhatsApp Earnings',desc:'Sharing earnings on WhatsApp',mode:'whatsapp',data:{contact:{name:'Marketing Group 💰'},contactStatus:'online',messages:[
+      {sender:'them',text:'Did anyone actually get paid this month?',time:'10:02 AM'},
+      {sender:'me',text:'Just got my payout from Glitchy. $3,200 this week alone 🔥',time:'10:04 AM'},
+      {sender:'them',text:'Wait what?? Screenshot??',time:'10:04 AM'},
+      {sender:'me',text:'Check your DMs, just sent it. The weekly payouts are insane',time:'10:05 AM'},
+    ]}},
+    {name:'IG DM — Collab',desc:'Brand deal conversation',mode:'instagram',data:{contact:{name:'brandmanager_official'},contactStatus:'Active now',messages:[
+      {sender:'them',text:'Hey! We loved your content. Would you be interested in a paid collab?',time:''},
+      {sender:'me',text:'Absolutely! What did you have in mind?',time:''},
+      {sender:'them',text:'$2,500 for a Reel + Story series. We\'ll send product too 📦',time:''},
+      {sender:'me',text:'That sounds perfect, let\'s do it 🔥',time:''},
+    ]}},
+  ],
+};
+
+// ==================== STATE ====================
+let uid = 1000;
+const state = {
+  os:'ios',
+  model:'dynamic-island',
+  mode:'lockscreen',
+  theme:'dark',
+  liquidGlass:false,
+  statusBar:{time:'9:41',carrier:'',signal:4,wifi:true,battery:87},
+  lockTime:'9:41',
+  lockDate:'Friday, February 13',
+  wallpaper:'purple',
+  customWallpaper:null,
+  notifications:[
+    {id:uid++,icon:'glitchy',app:'Glitchy',title:'Commission Payout',body:'$4,200.00 has been deposited to your account',time:'now',open:true},
+    {id:uid++,icon:'stripe',app:'Stripe',title:'Payment received',body:'You received a payment of $2,847.00 from John D.',time:'2m ago',open:false},
+  ],
+  messages:[
+    {id:uid++,sender:'them',text:'Yo how are you making so much money lately??',time:'9:35 AM'},
+    {id:uid++,sender:'me',text:'Bro check out Glitchy. Changed my life fr 🔥',time:'9:36 AM'},
+    {id:uid++,sender:'them',text:'Send me the link!!',time:'9:37 AM'},
+  ],
+  contact:{name:'Alex',avatar:null},
+  contactStatus:'online',
+  showTyping:false,
+  greenBubble:false,
+  expandedNotif:null,
+};
+
+let modeTransitionTimer = null;
+function setState(updates){
+  const modeChanged = updates.mode && updates.mode !== state.mode;
+  Object.assign(state, updates);
+
+  if(modeChanged){
+    // Quick flash transition
+    const screen = document.querySelector('.phone-screen');
+    if(screen){
+      const overlay = document.createElement('div');
+      overlay.className = 'mode-loading show';
+      overlay.innerHTML = '<div class="glitch-icon">⚡</div>';
+      screen.appendChild(overlay);
+      setTimeout(()=>{ overlay.remove(); render(); }, 250);
+      return;
+    }
+  }
+  render();
+}
+
+// ==================== RENDER ENGINE ====================
+function render(){
+  renderLeftPanel();
+  renderPhone();
+  renderRightPanel();
+}
+
+// ---- LEFT PANEL ----
+function renderLeftPanel(){
+  const p = document.getElementById('leftPanel');
+  const iosModels = state.os==='ios' ? `
+    <option value="dynamic-island" ${state.model==='dynamic-island'?'selected':''}>Dynamic Island (15 Pro)</option>
+    <option value="notch" ${state.model==='notch'?'selected':''}>Notch (iPhone 13)</option>
+    <option value="classic-ios" ${state.model==='classic-ios'?'selected':''}>Classic</option>
+  ` : `
+    <option value="punch-hole" ${state.model==='punch-hole'?'selected':''}>Punch Hole (S24)</option>
+    <option value="teardrop" ${state.model==='teardrop'?'selected':''}>Teardrop Notch</option>
+    <option value="classic-android" ${state.model==='classic-android'?'selected':''}>Classic</option>
+  `;
+
+  const wpGrid = WALLPAPERS.map(w=>`
+    <div class="wp-thumb ${state.wallpaper===w.id?'active':''} ${w.cls}" onclick="setState({wallpaper:'${w.id}',customWallpaper:null})" title="${w.name}"></div>
+  `).join('')+`<div class="wp-thumb wp-upload ${state.wallpaper==='custom'?'active':''}" onclick="document.getElementById('wpUpload').click()" title="Upload">+</div>`;
+
+  p.innerHTML = `
+    <div class="section">
+      <div class="section-title">Device</div>
+      <div class="toggle-group" style="margin-bottom:10px">
+        <div class="tg-btn ${state.os==='ios'?'active':''}" onclick="setOS('ios')"> iOS</div>
+        <div class="tg-btn ${state.os==='android'?'active':''}" onclick="setOS('android')"> Android</div>
+      </div>
+      <div class="select-wrap">
+        <select onchange="setState({model:this.value})">${iosModels}</select>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Screen Mode</div>
+      <div class="mode-tabs">
+        <button class="mode-tab ${state.mode==='lockscreen'?'active':''}" onclick="setState({mode:'lockscreen'})">🔒 Lock Screen</button>
+        <button class="mode-tab ${state.mode==='imessage'?'active':''}" onclick="setState({mode:'imessage'})">${state.os==='ios'?'💬 iMessage':'💬 Messages'}</button>
+        <button class="mode-tab ${state.mode==='whatsapp'?'active':''}" onclick="setState({mode:'whatsapp'})">📱 WhatsApp</button>
+        <button class="mode-tab ${state.mode==='instagram'?'active':''}" onclick="setState({mode:'instagram'})">📸 IG DM</button>
+        <button class="mode-tab ${state.mode==='banner'?'active':''}" onclick="setState({mode:'banner'})">🔔 Banner</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Appearance</div>
+      <div class="toggle-group" style="margin-bottom:10px">
+        <div class="tg-btn ${state.theme==='dark'?'active':''}" onclick="setState({theme:'dark'})">🌙 Dark</div>
+        <div class="tg-btn ${state.theme==='light'?'active':''}" onclick="setState({theme:'light'})">☀️ Light</div>
+      </div>
+      ${state.os==='ios' ? `
+      <div class="switch-row">
+        <span class="switch-label">Liquid Glass (iOS 26)</span>
+        <div class="switch ${state.liquidGlass?'on':''}" onclick="setState({liquidGlass:!state.liquidGlass})"></div>
+      </div>
+      `:''}
+      ${state.mode==='imessage'&&state.os==='ios' ? `
+      <div class="switch-row">
+        <span class="switch-label">Green Bubble (SMS)</span>
+        <div class="switch ${state.greenBubble?'on':''}" onclick="setState({greenBubble:!state.greenBubble})"></div>
+      </div>
+      `:''}
+      ${state.mode==='imessage'||state.mode==='whatsapp'||state.mode==='instagram' ? `
+      <div class="switch-row">
+        <span class="switch-label">Typing Indicator</span>
+        <div class="switch ${state.showTyping?'on':''}" onclick="setState({showTyping:!state.showTyping})"></div>
+      </div>
+      `:''}
+    </div>
+
+    <div class="section">
+      <div class="section-title">Status Bar</div>
+      <div class="input-row">
+        <input class="input" value="${state.statusBar.time}" placeholder="Time" oninput="state.statusBar.time=this.value;renderPhone()">
+        <input class="input" value="${state.statusBar.carrier}" placeholder="Carrier" oninput="state.statusBar.carrier=this.value;renderPhone()">
+      </div>
+      <div class="slider-row">
+        <label>Signal: ${state.statusBar.signal} bars</label>
+        <input type="range" min="0" max="4" value="${state.statusBar.signal}" oninput="state.statusBar.signal=+this.value;renderPhone()">
+      </div>
+      <div class="switch-row">
+        <span class="switch-label">Wi-Fi</span>
+        <div class="switch ${state.statusBar.wifi?'on':''}" onclick="state.statusBar.wifi=!state.statusBar.wifi;renderPhone()"></div>
+      </div>
+      <div class="slider-row">
+        <label>Battery: ${state.statusBar.battery}%</label>
+        <input type="range" min="1" max="100" value="${state.statusBar.battery}" oninput="state.statusBar.battery=+this.value;renderPhone()">
+      </div>
+    </div>
+
+    ${state.mode==='lockscreen'||state.mode==='banner' ? `
+    <div class="section">
+      <div class="section-title">Lock Screen</div>
+      <div class="input-row">
+        <input class="input" value="${state.lockTime}" placeholder="9:41" oninput="state.lockTime=this.value;renderPhone()">
+      </div>
+      <input class="input" value="${state.lockDate}" placeholder="Friday, February 13" oninput="state.lockDate=this.value;renderPhone()" style="margin-bottom:8px">
+    </div>
+    `:''}
+
+    <div class="section">
+      <div class="section-title">Wallpaper</div>
+      <div class="wallpaper-grid">${wpGrid}</div>
+      <input type="file" id="wpUpload" accept="image/*" style="display:none" onchange="handleWallpaperUpload(event)">
+    </div>
+  `;
+}
+
+// ---- PHONE PREVIEW ----
+function renderPhone(){
+  const c = document.getElementById('phoneContainer');
+  const isIos = state.os === 'ios';
+  const isDark = state.theme === 'dark';
+  const isBanner = state.mode === 'banner';
+
+  // Frame classes
+  let frameClass = 'phone-frame';
+  if(!isIos) frameClass += ' android';
+  if(state.model==='classic-ios') frameClass += ' classic-ios';
+  if(state.model==='classic-android') frameClass += ' classic-android';
+
+  // Compute scale to fit
+  const frameH = (state.model==='classic-ios'||state.model==='classic-android') ? 750 : 844;
+  const availH = window.innerHeight - 52 - 60;
+  let scale = Math.min(availH / frameH, 0.72);
+
+  // Camera cutout
+  let cutout = '';
+  if(state.model==='dynamic-island') cutout='<div class="dynamic-island"></div>';
+  else if(state.model==='notch') cutout='<div class="notch"></div>';
+  else if(state.model==='punch-hole') cutout='<div class="punch-hole"></div>';
+  else if(state.model==='teardrop') cutout='<div class="teardrop"></div>';
+
+  // Wallpaper
+  let wpStyle = '';
+  if(state.customWallpaper){
+    wpStyle = `background-image:url('${state.customWallpaper}');background-size:cover;background-position:center`;
+  }
+
+  // Status bar
+  const sbHTML = renderStatusBar();
+
+  // Content
+  let content = '';
+  if(state.mode==='lockscreen') content = renderLockScreen();
+  else if(state.mode==='imessage') content = renderIMessage();
+  else if(state.mode==='whatsapp') content = renderWhatsApp();
+  else if(state.mode==='instagram') content = renderInstagram();
+  else if(state.mode==='banner') content = renderBanner();
+
+  if(isBanner){
+    // Banner mode - no phone frame
+    c.innerHTML = `<div id="exportTarget" style="padding:40px">${content}</div>`;
+    return;
+  }
+
+  c.innerHTML = `
+    <div id="exportTarget" class="${frameClass}" style="transform:scale(${scale})">
+      <div class="phone-screen">
+        <div class="screen-bg ${state.customWallpaper?'':'wp-'+state.wallpaper}" style="${wpStyle}"></div>
+        ${cutout}
+        ${sbHTML}
+        ${content}
+      </div>
+    </div>
+  `;
+}
+
+function renderStatusBar(){
+  const sb = state.statusBar;
+  const signals = [3,5,7,9].map((h,i)=>`<i style="height:${h}px;opacity:${i<sb.signal?1:.25}"></i>`).join('');
+  const wifiSvg = sb.wifi ? `<svg class="sb-wifi" width="14" height="10" viewBox="0 0 14 10" fill="none" style="vertical-align:middle"><path d="M7 9.5a1 1 0 100-2 1 1 0 000 2z" fill="currentColor"/><path d="M4.17 6.83a4 4 0 015.66 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M1.76 4.41a7 7 0 0110.48 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>` : '';
+  return `
+    <div class="status-bar" style="color:${state.theme==='light'&&(state.mode==='imessage')?'#000':'#fff'}">
+      <div class="sb-left">
+        <span>${sb.time}</span>
+        ${sb.carrier?`<span style="font-size:11px;font-weight:400;margin-left:2px">${sb.carrier}</span>`:''}
+      </div>
+      <div class="sb-right">
+        <div class="sb-signal">${signals}</div>
+        ${wifiSvg}
+        <div class="sb-battery">
+          <span>${sb.battery}%</span>
+          <div class="sb-battery-icon"><div class="sb-battery-fill" style="width:${sb.battery}%;background:${sb.battery<=20?'var(--red)':'#fff'}"></div></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function getNotifCardClass(){
+  const isIos = state.os==='ios';
+  if(isIos && state.liquidGlass) return 'ios-glass';
+  if(isIos) return state.theme==='dark' ? 'ios-dark' : 'ios-light';
+  return state.theme==='dark' ? 'android-dark' : 'android-light';
+}
+
+function renderIconHTML(iconKey, size=36){
+  const ic = ICONS[iconKey];
+  if(!ic) return `<div class="notif-icon" style="background:#666;width:${size}px;height:${size}px;font-size:${size*.4}px">?</div>`;
+  const bg = ic.bg.includes('gradient') ? ic.bg : ic.bg;
+  const style = ic.bg.includes('gradient') ? `background:${ic.bg}` : `background:${ic.bg}`;
+  const color = ic.dark ? '#000' : '#fff';
+  return `<div class="notif-icon" style="${style};width:${size}px;height:${size}px;font-size:${size*.38}px;color:${color}">${ic.sym}</div>`;
+}
+
+function renderLockScreen(){
+  const cards = state.notifications.map(n=>{
+    const cls = getNotifCardClass();
+    return `
+      <div class="notif-card ${cls}">
+        ${renderIconHTML(n.icon)}
+        <div class="notif-content">
+          <div class="notif-header">
+            <span class="notif-app">${escHTML(n.app)}</span>
+            <span class="notif-time">${escHTML(n.time)}</span>
+          </div>
+          <div class="notif-title">${escHTML(n.title)}</div>
+          ${n.body?`<div class="notif-body">${escHTML(n.body)}</div>`:''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="lockscreen-content">
+      <div class="ls-time" style="color:${state.theme==='light'?'#000':'#fff'}">${escHTML(state.lockTime)}</div>
+      <div class="ls-date" style="color:${state.theme==='light'?'rgba(0,0,0,.7)':'rgba(255,255,255,.85)'}">${escHTML(state.lockDate)}</div>
+      <div class="ls-notifications">${cards}</div>
+      <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.2)"></div>
+    </div>
+  `;
+}
+
+function renderIMessage(){
+  const isDark = state.theme==='dark';
+  const isIos = state.os==='ios';
+  const headerCls = isIos ? (isDark?'ios-dark':'ios-light') : (isDark?'ios-dark':'ios-light');
+  const initial = state.contact.name ? state.contact.name[0].toUpperCase() : '?';
+
+  const msgs = state.messages.map(m=>{
+    let bubbleCls = `im-bubble ${m.sender}`;
+    if(isIos){
+      bubbleCls += ' ios';
+      if(m.sender==='me' && state.greenBubble) bubbleCls += ' green-bubble';
+      if(m.sender==='them') bubbleCls += isDark ? ' ios-dark' : ' ios-light';
+    } else {
+      bubbleCls += ' android';
+      if(m.sender==='them') bubbleCls += isDark ? '-dark' : '-light';
+    }
+    return `<div class="${bubbleCls}">${escHTML(m.text)}</div>`;
+  }).join('');
+
+  const typingHTML = state.showTyping ? `<div class="im-typing"><i></i><i></i><i></i></div>` : '';
+
+  return `
+    <div class="imessage-content">
+      <div class="im-header ${headerCls}">
+        <span class="im-back">‹</span>
+        <div class="im-avatar" style="${state.contact.avatar?'':''}">
+          ${state.contact.avatar?`<img src="${state.contact.avatar}">`:`${initial}`}
+        </div>
+        <span class="im-contact-name" style="color:${isDark?'#fff':'#000'}">${escHTML(state.contact.name||'Contact')}</span>
+      </div>
+      <div class="im-messages" style="background:${isDark?'rgba(0,0,0,.3)':'rgba(245,245,245,.9)'}">
+        ${msgs}
+        ${typingHTML}
+      </div>
+      <div class="im-inputbar ${isDark?'ios-dark':'ios-light'}">
+        <div class="im-inputbar-field" style="display:flex;align-items:center">${isIos?'iMessage':'Text Message'}</div>
+      </div>
+      <div style="height:20px;display:flex;align-items:center;justify-content:center;background:${isDark?'rgba(20,20,28,.85)':'rgba(245,245,245,.9)'}"><div style="width:134px;height:5px;border-radius:3px;background:${isDark?'rgba(255,255,255,.2)':'rgba(0,0,0,.15)'}"></div></div>
+    </div>
+  `;
+}
+
+function renderWhatsApp(){
+  const initial = state.contact.name ? state.contact.name[0].toUpperCase() : '?';
+  const msgs = state.messages.map((m,i)=>{
+    const isLast = i===state.messages.length-1;
+    const ticks = m.sender==='me' ? `<span class="wa-ticks">${isLast?'✓✓':'✓✓'}</span>` : '';
+    return `
+      <div class="wa-bubble ${m.sender}">
+        ${escHTML(m.text)}
+        <div class="wa-bubble-footer">
+          ${m.time?`<span class="wa-bubble-time">${escHTML(m.time)}</span>`:''}
+          ${ticks}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const typingHTML = state.showTyping ? `<div class="wa-bubble them" style="padding:10px 14px"><div style="display:flex;gap:4px">${'<i style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);display:inline-block;animation:typingDot 1.4s infinite"></i>'.repeat(3)}</div></div>` : '';
+
+  return `
+    <div class="wa-content">
+      <div class="wa-header wa-header-dark" style="background:#1f2c34">
+        <span style="color:#8696a0;font-size:18px">‹</span>
+        <div class="wa-avatar">
+          ${state.contact.avatar?`<img src="${state.contact.avatar}">`:`${initial}`}
+        </div>
+        <div class="wa-contact-info">
+          <div class="wa-contact-name">${escHTML(state.contact.name||'Contact')}</div>
+          <div class="wa-contact-status">${escHTML(state.contactStatus||'online')}</div>
+        </div>
+        <div class="wa-icons">📞 📹 ⋮</div>
+      </div>
+      <div class="wa-bg">
+        <div class="wa-date-divider"><span>TODAY</span></div>
+        ${msgs}
+        ${typingHTML}
+      </div>
+      <div class="wa-inputbar">
+        <span style="font-size:18px">😊</span>
+        <div class="wa-inputbar-field" style="display:flex;align-items:center;padding:0 14px;color:#8696a0">Type a message</div>
+        <span style="font-size:18px;color:#8696a0">🎤</span>
+      </div>
+      <div style="height:20px;display:flex;align-items:center;justify-content:center;background:#1f2c34"><div style="width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.15)"></div></div>
+    </div>
+  `;
+}
+
+function renderInstagram(){
+  const initial = state.contact.name ? state.contact.name[0].toUpperCase() : '?';
+  const msgs = state.messages.map((m,i)=>{
+    return `<div class="ig-bubble ${m.sender}">${escHTML(m.text)}</div>`;
+  }).join('');
+
+  const lastMsg = state.messages[state.messages.length-1];
+  const seenHTML = lastMsg && lastMsg.sender==='me' ? `<div class="ig-seen">Seen</div>` : '';
+  const typingHTML = state.showTyping ? `<div class="ig-bubble them" style="padding:10px 14px;display:flex;gap:4px">${'<i style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);display:inline-block;animation:typingDot 1.4s infinite"></i>'.repeat(3)}</div>` : '';
+
+  return `
+    <div class="ig-content">
+      <div class="ig-header">
+        <span style="color:#f5f5f5;font-size:18px">‹</span>
+        <div class="ig-avatar">
+          ${state.contact.avatar?`<img src="${state.contact.avatar}">`:`${initial}`}
+        </div>
+        <div class="ig-contact-info">
+          <div class="ig-contact-name">${escHTML(state.contact.name||'user')}</div>
+          <div class="ig-contact-active">${escHTML(state.contactStatus||'Active now')}</div>
+        </div>
+        <span style="color:#f5f5f5;font-size:18px;margin-left:auto">📞</span>
+        <span style="color:#f5f5f5;font-size:18px">📹</span>
+      </div>
+      <div class="ig-messages">
+        ${msgs}
+        ${typingHTML}
+        ${seenHTML}
+      </div>
+      <div style="padding:10px 16px;background:#000;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px">
+        <span style="font-size:18px">📷</span>
+        <div style="flex:1;height:36px;border-radius:20px;border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;padding:0 14px;font-size:13px;color:#8e8e8e">Message...</div>
+        <span style="font-size:18px">🎤</span>
+      </div>
+      <div style="height:20px;display:flex;align-items:center;justify-content:center;background:#000"><div style="width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.15)"></div></div>
+    </div>
+  `;
+}
+
+function renderBanner(){
+  const n = state.notifications[0];
+  if(!n) return '<div class="banner-container"><p style="color:var(--text-muted)">Add a notification</p></div>';
+  const cls = getNotifCardClass();
+  return `
+    <div class="banner-container">
+      <div class="banner-card">
+        <div class="notif-card ${cls}">
+          ${renderIconHTML(n.icon)}
+          <div class="notif-content">
+            <div class="notif-header">
+              <span class="notif-app">${escHTML(n.app)}</span>
+              <span class="notif-time">${escHTML(n.time)}</span>
+            </div>
+            <div class="notif-title">${escHTML(n.title)}</div>
+            ${n.body?`<div class="notif-body">${escHTML(n.body)}</div>`:''}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ---- RIGHT PANEL ----
+function renderRightPanel(){
+  const p = document.getElementById('rightPanel');
+  if(state.mode==='lockscreen'||state.mode==='banner'){
+    p.innerHTML = renderNotifEditor();
+  } else {
+    p.innerHTML = renderMsgEditor();
+  }
+}
+
+function renderNotifEditor(){
+  const cards = state.notifications.map((n,i)=>{
+    const ic = ICONS[n.icon];
+    const isOpen = n.open;
+    const iconPickerHTML = isOpen ? renderIconPicker(n.icon, n.id) : '';
+    return `
+      <div class="notif-editor-card" data-id="${n.id}">
+        <div class="notif-editor-top" onclick="toggleNotifEditor(${n.id})">
+          <div class="notif-editor-preview">
+            <div class="notif-editor-icon" style="background:${ic?ic.bg:'#666'}">${ic?ic.sym:'?'}</div>
+            <span class="notif-editor-name">${escHTML(n.app||'Notification')}</span>
+          </div>
+          <div class="notif-editor-actions">
+            ${i>0?`<button class="btn btn-sm btn-ghost" onclick="event.stopPropagation();moveNotif(${n.id},-1)">↑</button>`:''}
+            ${i<state.notifications.length-1?`<button class="btn btn-sm btn-ghost" onclick="event.stopPropagation();moveNotif(${n.id},1)">↓</button>`:''}
+            <button class="btn btn-sm btn-ghost" onclick="event.stopPropagation();dupeNotif(${n.id})">⧉</button>
+            <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();delNotif(${n.id})">✕</button>
+          </div>
+        </div>
+        <div class="notif-editor-body ${isOpen?'open':''}">
+          <div class="field">
+            <label>App Icon</label>
+            ${iconPickerHTML}
+          </div>
+          <div class="field">
+            <label>App Name</label>
+            <input class="input" value="${escAttr(n.app)}" oninput="updateNotif(${n.id},'app',this.value)">
+          </div>
+          <div class="field">
+            <label>Title</label>
+            <input class="input" value="${escAttr(n.title)}" oninput="updateNotif(${n.id},'title',this.value)">
+          </div>
+          <div class="field">
+            <label>Body</label>
+            <textarea class="input" rows="2" oninput="updateNotif(${n.id},'body',this.value)">${escHTML(n.body)}</textarea>
+          </div>
+          <div class="field">
+            <label>Timestamp</label>
+            <input class="input" value="${escAttr(n.time)}" oninput="updateNotif(${n.id},'time',this.value)" placeholder="now, 2m ago, 1h ago...">
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="editor-header">
+      <h3>🔔 Notifications</h3>
+      <button class="btn btn-sm btn-primary" onclick="addNotif()">+ Add</button>
+    </div>
+    ${cards}
+  `;
+}
+
+function renderIconPicker(activeIcon, notifId){
+  const icons = Object.entries(ICONS).map(([key,ic])=>{
+    const style = ic.bg.includes('gradient') ? `background:${ic.bg}` : `background:${ic.bg}`;
+    const color = ic.dark ? '#000' : '#fff';
+    return `<div class="icon-pick ${key===activeIcon?'active':''}" style="${style};color:${color}" onclick="event.stopPropagation();updateNotif(${notifId},'icon','${key}')" title="${ic.name}">${ic.sym}</div>`;
+  }).join('');
+  return `<div class="icon-picker-grid">${icons}</div>`;
+}
+
+function renderMsgEditor(){
+  const isWA = state.mode==='whatsapp';
+  const isIG = state.mode==='instagram';
+  const modeLabel = isWA ? 'WhatsApp' : isIG ? 'Instagram DM' : (state.os==='ios'?'iMessage':'Messages');
+
+  const contactSection = `
+    <div class="section">
+      <div class="section-title">Contact</div>
+      <div class="input-row">
+        <input class="input" value="${escAttr(state.contact.name)}" placeholder="Contact name" oninput="state.contact.name=this.value;renderPhone()">
+      </div>
+      ${isWA||isIG?`
+        <input class="input" value="${escAttr(state.contactStatus)}" placeholder="${isWA?'online / last seen today at 10:30':'Active now'}" oninput="state.contactStatus=this.value;renderPhone()" style="margin-bottom:8px">
+      `:''}
+      <button class="btn btn-sm btn-ghost" onclick="document.getElementById('avatarUpload').click()" style="width:100%">
+        ${state.contact.avatar?'✓ Avatar uploaded':'📷 Upload Avatar'}
+      </button>
+      <input type="file" id="avatarUpload" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+    </div>
+  `;
+
+  const msgs = state.messages.map((m,i)=>{
+    const senderCls = m.sender==='me' ? 'me' : 'them';
+    const senderLabel = m.sender==='me' ? 'You' : '←';
+    const senderBg = m.sender==='me' ? (isWA?'#005c4b':isIG?'#5b51d8':'var(--blue)') : 'var(--border-light)';
+    return `
+      <div class="msg-editor-card">
+        <div class="msg-sender-toggle ${senderCls}" style="background:${senderBg}" onclick="toggleMsgSender(${m.id})" title="Click to toggle sender">${senderLabel}</div>
+        <div class="msg-editor-fields">
+          <textarea oninput="updateMsg(${m.id},'text',this.value)">${escHTML(m.text)}</textarea>
+          <div class="msg-time-row">
+            <input class="input" value="${escAttr(m.time||'')}" placeholder="Time (optional)" oninput="updateMsg(${m.id},'time',this.value)" style="font-size:11px">
+            <button class="btn btn-sm btn-danger" onclick="delMsg(${m.id})">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="editor-header">
+      <h3>💬 ${modeLabel}</h3>
+      <button class="btn btn-sm btn-primary" onclick="addMsg()">+ Message</button>
+    </div>
+    ${contactSection}
+    <div class="section">
+      <div class="section-title">Messages</div>
+      ${msgs}
+    </div>
+  `;
+}
+
+// ==================== EVENT HANDLERS ====================
+function setOS(os){
+  const model = os==='ios' ? 'dynamic-island' : 'punch-hole';
+  setState({os, model});
+}
+
+function toggleNotifEditor(id){
+  state.notifications.forEach(n => {
+    if(n.id===id) n.open = !n.open;
+    else n.open = false;
+  });
+  render();
+}
+
+function updateNotif(id, key, val){
+  const n = state.notifications.find(x=>x.id===id);
+  if(n){ n[key]=val; renderPhone(); }
+  if(key==='icon'||key==='app') renderRightPanel();
+}
+
+function addNotif(){
+  state.notifications.push({id:uid++,icon:'glitchy',app:'Glitchy',title:'New Notification',body:'Notification body text',time:'now',open:true});
+  render();
+}
+
+function delNotif(id){
+  state.notifications = state.notifications.filter(n=>n.id!==id);
+  render();
+}
+
+function dupeNotif(id){
+  const n = state.notifications.find(x=>x.id===id);
+  if(n){
+    const idx = state.notifications.indexOf(n);
+    state.notifications.splice(idx+1, 0, {...n, id:uid++, open:false});
+    render();
+  }
+}
+
+function moveNotif(id, dir){
+  const idx = state.notifications.findIndex(x=>x.id===id);
+  const newIdx = idx+dir;
+  if(newIdx<0||newIdx>=state.notifications.length) return;
+  const tmp = state.notifications[idx];
+  state.notifications[idx] = state.notifications[newIdx];
+  state.notifications[newIdx] = tmp;
+  render();
+}
+
+function addMsg(){
+  const lastSender = state.messages.length ? state.messages[state.messages.length-1].sender : 'them';
+  state.messages.push({id:uid++, sender:lastSender==='me'?'them':'me', text:'New message', time:''});
+  render();
+}
+
+function delMsg(id){
+  state.messages = state.messages.filter(m=>m.id!==id);
+  render();
+}
+
+function updateMsg(id, key, val){
+  const m = state.messages.find(x=>x.id===id);
+  if(m){ m[key]=val; renderPhone(); }
+}
+
+function toggleMsgSender(id){
+  const m = state.messages.find(x=>x.id===id);
+  if(m){ m.sender = m.sender==='me'?'them':'me'; render(); }
+}
+
+function handleWallpaperUpload(e){
+  const f = e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{ setState({wallpaper:'custom',customWallpaper:reader.result}); };
+  reader.readAsDataURL(f);
+}
+
+function handleAvatarUpload(e){
+  const f = e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{ state.contact.avatar=reader.result; render(); };
+  reader.readAsDataURL(f);
+}
+
+// ==================== TEMPLATES ====================
+function openTemplates(){
+  const modal = document.getElementById('templateModal');
+  const body = document.getElementById('templateBody');
+
+  const sections = [
+    {title:'💰 Payment Notifications',key:'payments'},
+    {title:'📱 Social Proof',key:'social'},
+    {title:'🛒 E-Commerce',key:'ecommerce'},
+    {title:'💬 DM Conversations',key:'conversations'},
+  ];
+
+  body.innerHTML = sections.map(s=>{
+    const cards = TEMPLATES[s.key].map((t,i)=>`
+      <div class="template-card" onclick="applyTemplate('${s.key}',${i})">
+        <span class="template-tag">${t.mode}</span>
+        <h4>${t.name}</h4>
+        <p>${t.desc}</p>
+      </div>
+    `).join('');
+    return `<div class="template-category"><h3>${s.title}</h3><div class="template-grid">${cards}</div></div>`;
+  }).join('');
+
+  modal.classList.add('show');
+}
+
+function closeTemplates(){
+  document.getElementById('templateModal').classList.remove('show');
+}
+
+function applyTemplate(category, index){
+  const t = TEMPLATES[category][index];
+  state.mode = t.mode;
+
+  if(t.data.notifications){
+    state.notifications = t.data.notifications.map(n=>({...n, id:uid++, open:false}));
+  }
+  if(t.data.messages){
+    state.messages = t.data.messages.map(m=>({...m, id:uid++}));
+  }
+  if(t.data.contact){
+    state.contact = {...state.contact, ...t.data.contact};
+  }
+  if(t.data.contactStatus){
+    state.contactStatus = t.data.contactStatus;
+  }
+
+  closeTemplates();
+  render();
+}
+
+// ==================== EXPORT ====================
+async function downloadPNG(){
+  const target = document.getElementById('exportTarget');
+  if(!target) return;
+
+  // Reset transform for clean capture
+  const origTransform = target.style.transform;
+  target.style.transform = 'none';
+
+  try {
+    const canvas = await html2canvas(target, {
+      scale: 3,
+      backgroundColor: state.mode==='banner' ? null : '#000',
+      useCORS: true,
+      logging: false,
+    });
+
+    target.style.transform = origTransform;
+
+    const link = document.createElement('a');
+    link.download = `glitchy-mockup-${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch(err){
+    target.style.transform = origTransform;
+    console.error('Export failed:', err);
+    alert('Export failed. Try again.');
+  }
+}
+
+async function copyToClipboard(){
+  const target = document.getElementById('exportTarget');
+  if(!target) return;
+
+  const origTransform = target.style.transform;
+  target.style.transform = 'none';
+
+  try {
+    const canvas = await html2canvas(target, {
+      scale: 3,
+      backgroundColor: state.mode==='banner' ? null : '#000',
+      useCORS: true,
+      logging: false,
+    });
+
+    target.style.transform = origTransform;
+
+    canvas.toBlob(async (blob)=>{
+      try {
+        await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+        // Quick flash feedback
+        const btn = document.querySelector('.header-actions .btn-ghost:nth-child(2)');
+        if(btn){
+          const orig = btn.innerHTML;
+          btn.innerHTML = '✓ Copied!';
+          btn.style.color = 'var(--green)';
+          setTimeout(()=>{btn.innerHTML=orig;btn.style.color='';}, 1500);
+        }
+      } catch(e){
+        alert('Clipboard copy requires HTTPS or localhost');
+      }
+    }, 'image/png');
+  } catch(err){
+    target.style.transform = origTransform;
+    console.error('Copy failed:', err);
+  }
+}
+
+// ==================== BATCH GENERATION ====================
+let batchState = {
+  variableName: 'amount',
+  findText: '$4,200.00',
+  values: ['$500.00','$1,200.00','$2,500.00','$4,200.00','$5,000.00','$7,500.00'],
+  generating: false,
+  progress: 0,
+};
+
+function openBatchModal(){
+  // Auto-detect the first dollar amount or number in notifications/messages
+  const allText = [];
+  state.notifications.forEach(n=>{ allText.push(n.title, n.body); });
+  state.messages.forEach(m=>{ allText.push(m.text); });
+  const joined = allText.join(' ');
+  const amountMatch = joined.match(/\$[\d,]+\.?\d*/);
+  if(amountMatch) batchState.findText = amountMatch[0];
+
+  renderBatchModal();
+  document.getElementById('batchModal').classList.add('show');
+}
+
+function closeBatch(){
+  document.getElementById('batchModal').classList.remove('show');
+}
+
+function renderBatchModal(){
+  const body = document.getElementById('batchBody');
+  const previewItems = batchState.values.map((v,i)=>{
+    // Show what the notification will look like with this value
+    const previewText = getPreviewText(v);
+    return `<div class="batch-preview-item">
+      <div class="bp-label">Variant ${i+1}</div>
+      <div class="bp-text">${escHTML(previewText)}</div>
+    </div>`;
+  }).join('');
+
+  body.innerHTML = `
+    <div class="section" style="margin-bottom:16px">
+      <div class="section-title">Variable Setup</div>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">
+        Define a text value to swap across multiple exports. Batch mode will generate one PNG per value, then zip them all up.
+      </p>
+      <div style="margin-bottom:10px">
+        <label style="display:block;font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Find & Replace Text</label>
+        <input class="input" value="${escAttr(batchState.findText)}" placeholder="e.g. $4,200.00" oninput="batchState.findText=this.value;renderBatchModal()">
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Replacement Values (one per line)</label>
+        <textarea class="batch-values-area" rows="4" oninput="batchState.values=this.value.split('\\n').filter(v=>v.trim());renderBatchModal()">${batchState.values.join('\n')}</textarea>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">Preview (${batchState.values.length} variations)</div>
+      <div class="batch-preview-grid">${previewItems}</div>
+    </div>
+    <div class="batch-progress" id="batchProgress">
+      <div class="batch-progress-bar"><div class="batch-progress-fill" id="batchFill"></div></div>
+      <div class="batch-progress-text" id="batchProgressText">Generating...</div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeBatch()">Cancel</button>
+      <button class="btn btn-primary" onclick="generateBatch()" id="batchGenBtn" ${batchState.values.length===0?'disabled':''}>
+        📦 Generate ${batchState.values.length} PNGs & Download ZIP
+      </button>
+    </div>
+  `;
+}
+
+function getPreviewText(replacementValue){
+  const find = batchState.findText;
+  if(!find) return replacementValue;
+  // Show a snippet of what changes
+  for(const n of state.notifications){
+    if(n.title.includes(find)) return n.title.replace(find, replacementValue);
+    if(n.body.includes(find)) return n.body.replace(find, replacementValue);
+  }
+  for(const m of state.messages){
+    if(m.text.includes(find)) return m.text.replace(find, replacementValue);
+  }
+  return `"${find}" → "${replacementValue}"`;
+}
+
+async function generateBatch(){
+  if(batchState.values.length===0) return;
+  const btn = document.getElementById('batchGenBtn');
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Generating...';
+
+  const progress = document.getElementById('batchProgress');
+  const fill = document.getElementById('batchFill');
+  const progressText = document.getElementById('batchProgressText');
+  progress.classList.add('show');
+
+  // Save original state
+  const origNotifs = JSON.parse(JSON.stringify(state.notifications));
+  const origMsgs = JSON.parse(JSON.stringify(state.messages));
+  const find = batchState.findText;
+
+  const zip = new JSZip();
+  const total = batchState.values.length;
+
+  for(let i = 0; i < total; i++){
+    const val = batchState.values[i];
+    fill.style.width = `${((i)/total)*100}%`;
+    progressText.textContent = `Generating ${i+1} of ${total}...`;
+
+    // Replace text in notifications and messages
+    state.notifications = JSON.parse(JSON.stringify(origNotifs));
+    state.messages = JSON.parse(JSON.stringify(origMsgs));
+
+    if(find){
+      state.notifications.forEach(n=>{
+        n.title = n.title.split(find).join(val);
+        n.body = n.body.split(find).join(val);
+      });
+      state.messages.forEach(m=>{
+        m.text = m.text.split(find).join(val);
+      });
+    }
+
+    // Re-render phone with new values
+    renderPhone();
+
+    // Small delay for DOM to update
+    await new Promise(r=>setTimeout(r, 100));
+
+    // Capture
+    const target = document.getElementById('exportTarget');
+    const origTransform = target.style.transform;
+    target.style.transform = 'none';
+
+    try {
+      const canvas = await html2canvas(target, {
+        scale: 3,
+        backgroundColor: state.mode==='banner' ? null : '#000',
+        useCORS: true,
+        logging: false,
+      });
+      target.style.transform = origTransform;
+
+      // Convert to blob and add to zip
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      const safeName = val.replace(/[^a-zA-Z0-9._-]/g, '_');
+      zip.file(`glitchy-${String(i+1).padStart(2,'0')}-${safeName}.png`, blob);
+    } catch(err){
+      target.style.transform = origTransform;
+      console.error(`Batch item ${i+1} failed:`, err);
+    }
+  }
+
+  // Restore original state
+  state.notifications = origNotifs;
+  state.messages = origMsgs;
+  renderPhone();
+
+  fill.style.width = '100%';
+  progressText.textContent = 'Zipping files...';
+
+  // Generate and download ZIP
+  try {
+    const zipBlob = await zip.generateAsync({type:'blob'});
+    const link = document.createElement('a');
+    link.download = `glitchy-batch-${Date.now()}.zip`;
+    link.href = URL.createObjectURL(zipBlob);
+    link.click();
+    URL.revokeObjectURL(link.href);
+    progressText.textContent = `✅ Done! ${total} images downloaded.`;
+  } catch(err){
+    progressText.textContent = '❌ ZIP generation failed.';
+    console.error('ZIP failed:', err);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `📦 Generate ${total} PNGs & Download ZIP`;
+}
+
+// ==================== GIF EXPORT ====================
+async function recordGIF(){
+  const gifBtn = document.getElementById('gifBtn');
+  const overlay = document.getElementById('gifOverlay');
+  const label = document.getElementById('gifLabel');
+
+  overlay.classList.add('show');
+  label.textContent = 'Preparing animation...';
+  gifBtn.disabled = true;
+
+  // Save current state
+  const origNotifs = JSON.parse(JSON.stringify(state.notifications));
+  const origMsgs = JSON.parse(JSON.stringify(state.messages));
+
+  try {
+    const frames = [];
+    const target = document.getElementById('exportTarget');
+    const origTransform = target.style.transform;
+
+    // Settings
+    const totalFrames = 30;
+    const staticFrames = 8;   // Frames showing just the screen (no notifs)
+    const animFrames = 14;    // Frames for the slide-in animation
+    const holdFrames = 8;     // Frames holding the final state
+
+    // Phase 1: Capture static frame (no notifications)
+    label.textContent = 'Capturing static screen...';
+    const hiddenNotifs = [...state.notifications];
+    state.notifications = [];
+    const hiddenMsgs = [...state.messages];
+    if(state.mode !== 'lockscreen' && state.mode !== 'banner'){
+      state.messages = [];
+    }
+    renderPhone();
+    await sleep(100);
+
+    target.style.transform = 'none';
+    const staticCanvas = await html2canvas(target, {
+      scale: 2,
+      backgroundColor: state.mode==='banner' ? '#0a0a0f' : '#000',
+      useCORS: true, logging: false,
+    });
+    target.style.transform = origTransform;
+
+    // Add static frames
+    for(let i = 0; i < staticFrames; i++){
+      frames.push({canvas: staticCanvas, delay: i === staticFrames-1 ? 400 : 80});
+    }
+
+    // Phase 2: Animate notifications/messages sliding in
+    label.textContent = 'Animating slide-in...';
+
+    // Restore content
+    state.notifications = hiddenNotifs;
+    state.messages = hiddenMsgs;
+    renderPhone();
+    await sleep(50);
+
+    // Capture frames with CSS animation at different stages
+    // We'll use opacity/transform manipulation on the notification elements
+    const notifElements = target.querySelectorAll('.notif-card, .im-bubble, .wa-bubble, .ig-bubble, .banner-card');
+
+    for(let f = 0; f < animFrames; f++){
+      const progress = f / (animFrames - 1); // 0 to 1
+      const eased = easeOutCubic(progress);
+
+      // Apply transform to notification elements
+      notifElements.forEach(el => {
+        el.style.opacity = eased;
+        el.style.transform = `translateY(${(1 - eased) * -30}px)`;
+        el.style.animation = 'none';
+      });
+
+      await sleep(30);
+      target.style.transform = 'none';
+
+      const frameCanvas = await html2canvas(target, {
+        scale: 2,
+        backgroundColor: state.mode==='banner' ? '#0a0a0f' : '#000',
+        useCORS: true, logging: false,
+      });
+      target.style.transform = origTransform;
+      frames.push({canvas: frameCanvas, delay: 50});
+
+      label.textContent = `Animating... ${Math.round(((staticFrames + f) / totalFrames) * 100)}%`;
+    }
+
+    // Reset notification styles
+    notifElements.forEach(el => {
+      el.style.opacity = '';
+      el.style.transform = '';
+      el.style.animation = '';
+    });
+
+    // Phase 3: Hold final state
+    label.textContent = 'Capturing final frames...';
+    target.style.transform = 'none';
+    const finalCanvas = await html2canvas(target, {
+      scale: 2,
+      backgroundColor: state.mode==='banner' ? '#0a0a0f' : '#000',
+      useCORS: true, logging: false,
+    });
+    target.style.transform = origTransform;
+
+    for(let i = 0; i < holdFrames; i++){
+      frames.push({canvas: finalCanvas, delay: i === holdFrames-1 ? 1000 : 80});
+    }
+
+    // Phase 4: Encode GIF
+    label.textContent = 'Encoding GIF...';
+    await sleep(50);
+
+    const gifData = await encodeGIF(frames);
+
+    // Download
+    const link = document.createElement('a');
+    link.download = `glitchy-animation-${Date.now()}.gif`;
+    link.href = URL.createObjectURL(new Blob([gifData], {type: 'image/gif'}));
+    link.click();
+    URL.revokeObjectURL(link.href);
+
+    label.textContent = '✅ GIF exported!';
+    await sleep(1200);
+
+  } catch(err){
+    console.error('GIF export failed:', err);
+    label.textContent = '❌ GIF export failed. Try again.';
+    await sleep(2000);
+  }
+
+  // Restore
+  state.notifications = origNotifs;
+  state.messages = origMsgs;
+  renderPhone();
+
+  overlay.classList.remove('show');
+  gifBtn.disabled = false;
+}
+
+function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+
+// ---- Minimal GIF Encoder (no external dependencies) ----
+async function encodeGIF(frames){
+  // Get dimensions from first frame
+  const w = frames[0].canvas.width;
+  const h = frames[0].canvas.height;
+
+  // We'll create a simplified GIF by reducing colors
+  const gif = new GIFEncoder(w, h);
+
+  for(const frame of frames){
+    const ctx = frame.canvas.getContext('2d');
+    const imageData = ctx.getImageData(0, 0, w, h);
+    gif.addFrame(imageData.data, frame.delay);
+  }
+
+  return gif.finish();
+}
+
+// Lightweight GIF89a encoder
+class GIFEncoder {
+  constructor(width, height){
+    this.width = width;
+    this.height = height;
+    this.frames = [];
+    this.data = [];
+  }
+
+  addFrame(pixels, delay){
+    // Quantize to 256 colors using median cut approximation
+    const {indexed, palette} = this.quantize(pixels);
+    this.frames.push({indexed, palette, delay: Math.max(2, Math.round(delay / 10))});
+  }
+
+  quantize(pixels){
+    // Simple popularity-based color quantization
+    const colorMap = new Map();
+    const total = pixels.length / 4;
+
+    // Sample colors (every 4th pixel for speed on large images)
+    for(let i = 0; i < pixels.length; i += 16){
+      const r = pixels[i] >> 3;
+      const g = pixels[i+1] >> 3;
+      const b = pixels[i+2] >> 3;
+      const key = (r << 10) | (g << 5) | b;
+      colorMap.set(key, (colorMap.get(key) || 0) + 1);
+    }
+
+    // Get top 255 colors + 1 transparent
+    const sorted = [...colorMap.entries()].sort((a,b) => b[1] - a[1]).slice(0, 255);
+    const palette = new Uint8Array(256 * 3);
+    const paletteLookup = new Map();
+
+    for(let i = 0; i < sorted.length; i++){
+      const key = sorted[i][0];
+      const r = ((key >> 10) & 31) << 3;
+      const g = ((key >> 5) & 31) << 3;
+      const b = (key & 31) << 3;
+      palette[i*3] = r;
+      palette[i*3+1] = g;
+      palette[i*3+2] = b;
+      paletteLookup.set(key, i);
+    }
+
+    // Map pixels to palette indices
+    const indexed = new Uint8Array(total);
+    for(let i = 0; i < total; i++){
+      const pi = i * 4;
+      const r = pixels[pi] >> 3;
+      const g = pixels[pi+1] >> 3;
+      const b = pixels[pi+2] >> 3;
+      const key = (r << 10) | (g << 5) | b;
+      if(paletteLookup.has(key)){
+        indexed[i] = paletteLookup.get(key);
+      } else {
+        // Find nearest color
+        let bestDist = Infinity, bestIdx = 0;
+        for(let j = 0; j < sorted.length; j++){
+          const pk = sorted[j][0];
+          const pr = (pk >> 10) & 31, pg = (pk >> 5) & 31, pb = pk & 31;
+          const dr = r-pr, dg = g-pg, db = b-pb;
+          const dist = dr*dr + dg*dg + db*db;
+          if(dist < bestDist){ bestDist = dist; bestIdx = j; }
+        }
+        indexed[i] = bestIdx;
+      }
+    }
+
+    return {indexed, palette};
+  }
+
+  finish(){
+    const buf = [];
+    const w = this.width, h = this.height;
+
+    // GIF89a Header
+    this.writeStr(buf, 'GIF89a');
+
+    // Logical Screen Descriptor
+    this.writeU16(buf, w);
+    this.writeU16(buf, h);
+    buf.push(0xF7); // GCT flag, 8 bits color resolution, 256 colors
+    buf.push(0);    // Background color index
+    buf.push(0);    // Pixel aspect ratio
+
+    // Use first frame's palette as global
+    for(let i = 0; i < 256 * 3; i++){
+      buf.push(this.frames[0].palette[i] || 0);
+    }
+
+    // Netscape extension for looping
+    buf.push(0x21, 0xFF, 0x0B);
+    this.writeStr(buf, 'NETSCAPE2.0');
+    buf.push(0x03, 0x01);
+    this.writeU16(buf, 0); // loop forever
+    buf.push(0x00);
+
+    // Frames
+    for(const frame of this.frames){
+      // Graphic Control Extension
+      buf.push(0x21, 0xF9, 0x04);
+      buf.push(0x00); // no disposal, no transparency
+      this.writeU16(buf, frame.delay);
+      buf.push(0x00); // transparent color index
+      buf.push(0x00); // terminator
+
+      // Image Descriptor
+      buf.push(0x2C);
+      this.writeU16(buf, 0); // left
+      this.writeU16(buf, 0); // top
+      this.writeU16(buf, w);
+      this.writeU16(buf, h);
+
+      // Local Color Table flag - use local palette
+      buf.push(0x87); // local color table, 256 entries
+
+      // Local Color Table
+      for(let i = 0; i < 256 * 3; i++){
+        buf.push(frame.palette[i] || 0);
+      }
+
+      // LZW Compressed Data
+      this.writeLZW(buf, frame.indexed, 8);
+    }
+
+    // GIF Trailer
+    buf.push(0x3B);
+
+    return new Uint8Array(buf);
+  }
+
+  writeLZW(buf, indexed, minCodeSize){
+    buf.push(minCodeSize);
+    const clearCode = 1 << minCodeSize;
+    const eoiCode = clearCode + 1;
+
+    let codeSize = minCodeSize + 1;
+    let nextCode = eoiCode + 1;
+    const maxCode = 4096;
+    let table = {};
+
+    // Initialize table
+    function resetTable(){
+      table = {};
+      for(let i = 0; i < clearCode; i++) table[i] = i;
+      nextCode = eoiCode + 1;
+      codeSize = minCodeSize + 1;
+    }
+
+    resetTable();
+
+    let subBlock = [];
+    let bitBuf = 0, bitCount = 0;
+
+    function outputCode(code){
+      bitBuf |= (code << bitCount);
+      bitCount += codeSize;
+      while(bitCount >= 8){
+        subBlock.push(bitBuf & 0xFF);
+        bitBuf >>= 8;
+        bitCount -= 8;
+        if(subBlock.length === 255){
+          buf.push(255);
+          for(const b of subBlock) buf.push(b);
+          subBlock = [];
+        }
+      }
+    }
+
+    outputCode(clearCode);
+
+    if(indexed.length === 0){
+      outputCode(eoiCode);
+      if(bitCount > 0) subBlock.push(bitBuf & 0xFF);
+      if(subBlock.length > 0){
+        buf.push(subBlock.length);
+        for(const b of subBlock) buf.push(b);
+      }
+      buf.push(0);
+      return;
+    }
+
+    let prev = indexed[0];
+    for(let i = 1; i < indexed.length; i++){
+      const curr = indexed[i];
+      const key = prev + ',' + curr;
+      if(table[key] !== undefined){
+        prev = table[key];
+      } else {
+        outputCode(prev);
+        if(nextCode < maxCode){
+          table[key] = nextCode++;
+          if(nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+        } else {
+          outputCode(clearCode);
+          resetTable();
+        }
+        prev = curr;
+      }
+    }
+
+    outputCode(prev);
+    outputCode(eoiCode);
+
+    if(bitCount > 0) subBlock.push(bitBuf & 0xFF);
+    if(subBlock.length > 0){
+      buf.push(subBlock.length);
+      for(const b of subBlock) buf.push(b);
+    }
+    buf.push(0); // block terminator
+  }
+
+  writeU16(buf, val){
+    buf.push(val & 0xFF, (val >> 8) & 0xFF);
+  }
+
+  writeStr(buf, str){
+    for(let i = 0; i < str.length; i++) buf.push(str.charCodeAt(i));
+  }
+}
+
+// ==================== UTILS ====================
+function escHTML(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s){ return String(s||'').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+// ==================== INIT ====================
+window.addEventListener('resize', ()=>renderPhone());
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ closeTemplates(); closeBatch(); }
+});
+
+// Close modals on overlay click
+document.getElementById('templateModal').addEventListener('click', e=>{
+  if(e.target.classList.contains('modal-overlay')) closeTemplates();
+});
+document.getElementById('batchModal').addEventListener('click', e=>{
+  if(e.target.classList.contains('modal-overlay')) closeBatch();
+});
+
+// Initial render
+render();
+</script>
+</body>
+</html>
